@@ -2,11 +2,11 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: HomeIcon, exact: true },
-  { to: '/timesheet', label: 'Zeiterfassung', icon: ClockIcon },
-  { to: '/reports', label: 'Berichte', icon: ChartIcon },
-  { to: '/team', label: 'Team', icon: UsersIcon, roles: ['admin', 'manager'] },
-  { to: '/admin', label: 'Verwaltung', icon: SettingsIcon, roles: ['admin'] },
+  { to: '/app', label: 'Dashboard', icon: HomeIcon, exact: true },
+  { to: '/app/timesheet', label: 'Zeiterfassung', icon: ClockIcon },
+  { to: '/app/reports', label: 'Berichte', icon: ChartIcon },
+  { to: '/app/team', label: 'Team', icon: UsersIcon, roles: ['admin', 'manager'] },
+  { to: '/app/admin', label: 'Verwaltung', icon: SettingsIcon, roles: ['admin'] },
 ];
 
 export default function Sidebar() {
@@ -60,7 +60,7 @@ export default function Sidebar() {
       {/* User section */}
       <div className="border-t border-slate-700 p-3">
         <NavLink
-          to="/profile"
+          to="/app/profile"
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
               isActive ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'

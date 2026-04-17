@@ -18,7 +18,7 @@ export default function Register() {
     try {
       const { data } = await api.post('/auth/register-company', form);
       localStorage.setItem('token', data.token);
-      window.location.href = '/';
+      window.location.href = '/app';
     } catch (err: any) {
       setError(err.response?.data?.error ?? 'Registrierung fehlgeschlagen');
     } finally {
