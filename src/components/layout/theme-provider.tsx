@@ -1,0 +1,35 @@
+"use client";
+
+import * as React from "react";
+
+type Theme = "light" | "dark";
+
+const ThemeContext = React.createContext<{
+  theme: Theme;
+  toggle: () => void;
+}>({ theme: "light", toggle: () => {} });
+
+function getInitialTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+  const stored = window.localStorage.getItem("rois-theme") as Theme | null;
+  return stored ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = React.useState<Theme>(getInitialTheme);
+
+  React.useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    window.localStorage.setItem("rois-theme", theme);
+  }, [theme]);
+
+  const toggle = React.useCallback(() => {
+    setTheme((t) => (t === "dark" ? "light" : "dark"));
+  }, []);
+
+  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme() {
+  return React.useContext(ThemeContext);
+}

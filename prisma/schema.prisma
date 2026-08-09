@@ -1,0 +1,428 @@
+// ROIS — Restaurant Operations Intelligence System
+// Prisma schema covering the 5 operational pillars + AI intelligence layer
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  MANAGER
+  SHIFT_LEADER
+  AREA_MANAGER
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  OVERDUE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum Module {
+  INVENTORY
+  OPERATIONS
+  HYGIENE
+  STAFFING
+  MAINTENANCE
+  SHIFT
+  GENERAL
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlertType {
+  STOCKOUT_RISK
+  SUPPLIER_DELAY
+  EQUIPMENT_FAILURE
+  UNDERSTAFFED
+  TASK_OVERDUE
+  HYGIENE_RISK
+  SYSTEM_HEALTH
+  OTHER
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum BusyLevel {
+  QUIET
+  NORMAL
+  BUSY
+  PEAK
+}
+
+enum DeviceStatus {
+  ONLINE
+  DEGRADED
+  OFFLINE
+}
+
+enum DeviceType {
+  POS
+  KIOSK
+  KITCHEN_DISPLAY
+  DRIVE_THRU
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  EXCUSED
+}
+
+enum InsightType {
+  DAILY_SUMMARY
+  SHIFT_BRIEFING
+  POST_SHIFT_ANALYSIS
+  BOTTLENECK
+  STAFFING_SUGGESTION
+  INVENTORY_SUGGESTION
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Core: Restaurant / Users
+// ─────────────────────────────────────────────────────────────────────────
+
+model Restaurant {
+  id        String   @id @default(cuid())
+  name      String
+  location  String
+  timezone  String   @default("UTC")
+  createdAt DateTime @default(now())
+
+  users               User[]
+  tasks               Task[]
+  inventoryItems      InventoryItem[]
+  maintenanceTickets  MaintenanceTicket[]
+  shifts              Shift[]
+  alerts              Alert[]
+  analytics           Analytics[]
+  temperatureLogs     TemperatureLog[]
+  complianceTasks     ComplianceTask[]
+  devices             Device[]
+  attendanceRecords   Attendance[]
+  trainingProgress    TrainingProgress[]
+  performanceMetrics  PerformanceMetric[]
+  opsAiInsights       OpsAiInsight[]
+}
+
+model User {
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  passwordHash     String
+  role             Role     @default(SHIFT_LEADER)
+  performanceScore Int      @default(70)
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  assignedTasks       Task[]               @relation("TaskAssignee")
+  reportedTickets     MaintenanceTicket[]  @relation("TicketReporter")
+  shiftAssignments    ShiftAssignment[]
+  ledShifts           Shift[]              @relation("ShiftLeader")
+  attendanceRecords   Attendance[]
+  trainingProgress    TrainingProgress[]
+  performanceMetrics  PerformanceMetric[]
+
+  @@index([restaurantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Task System (upgraded)
+// ─────────────────────────────────────────────────────────────────────────
+
+model Task {
+  id           String       @id @default(cuid())
+  title        String
+  module       Module       @default(GENERAL)
+  status       TaskStatus   @default(PENDING)
+  priority     TaskPriority @default(MEDIUM)
+  notes        String?
+  aiSuggestion String?
+  createdAt    DateTime     @default(now())
+  dueDate      DateTime?
+  completedAt  DateTime?
+
+  assignedToId String?
+  assignedTo   User?  @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, status])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 1. Inventory Intelligence
+// ─────────────────────────────────────────────────────────────────────────
+
+model InventoryItem {
+  id                     String    @id @default(cuid())
+  name                   String
+  category               String
+  quantity               Float
+  unit                   String
+  reorderLevel           Float
+  dailyUsageRate         Float     @default(0)
+  expiryDate             DateTime?
+  predictedStockoutDate  DateTime?
+  supplierName           String?
+  supplierDelayRiskScore Int       @default(0)
+  wasteQuantity          Float     @default(0)
+  updatedAt              DateTime  @updatedAt
+  createdAt              DateTime  @default(now())
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 2. Digital Operations System
+// ─────────────────────────────────────────────────────────────────────────
+
+model Device {
+  id           String       @id @default(cuid())
+  name         String
+  type         DeviceType
+  status       DeviceStatus @default(ONLINE)
+  lastPingAt   DateTime     @default(now())
+  incidentLog  String?
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 3. Hygiene & Compliance Engine
+// ─────────────────────────────────────────────────────────────────────────
+
+model TemperatureLog {
+  id           String   @id @default(cuid())
+  equipmentName String
+  temperatureC Float
+  minSafeC     Float
+  maxSafeC     Float
+  withinRange  Boolean
+  recordedAt   DateTime @default(now())
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, recordedAt])
+}
+
+model ComplianceTask {
+  id          String     @id @default(cuid())
+  title       String
+  category    String
+  status      TaskStatus @default(PENDING)
+  dueDate     DateTime
+  completedAt DateTime?
+  autoGenerated Boolean  @default(false)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 4. Staffing & Performance Analytics
+// ─────────────────────────────────────────────────────────────────────────
+
+model Shift {
+  id                    String    @id @default(cuid())
+  startTime             DateTime
+  endTime               DateTime
+  predictedBusyLevel    BusyLevel @default(NORMAL)
+  recommendedStaffCount Int       @default(4)
+  actualStaffCount      Int       @default(0)
+
+  shiftLeaderId String?
+  shiftLeader   User? @relation("ShiftLeader", fields: [shiftLeaderId], references: [id], onDelete: SetNull)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  assignments ShiftAssignment[]
+  insights    OpsAiInsight[]
+
+  @@index([restaurantId, startTime])
+}
+
+model ShiftAssignment {
+  id      String @id @default(cuid())
+  shiftId String
+  shift   Shift  @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  station String?
+
+  @@unique([shiftId, userId])
+}
+
+model Attendance {
+  id           String            @id @default(cuid())
+  date         DateTime
+  status       AttendanceStatus  @default(PRESENT)
+  minutesLate  Int               @default(0)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, date])
+}
+
+model TrainingProgress {
+  id              String    @id @default(cuid())
+  moduleName      String
+  progressPercent Int       @default(0)
+  completedAt     DateTime?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+model PerformanceMetric {
+  id                String   @id @default(cuid())
+  periodStart       DateTime
+  periodEnd         DateTime
+  speedEfficiency   Int      @default(70)
+  reliabilityScore  Int      @default(70)
+  teamworkScore     Int      @default(70)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, userId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 5. Maintenance & Predictive Repairs
+// ─────────────────────────────────────────────────────────────────────────
+
+model MaintenanceTicket {
+  id                String         @id @default(cuid())
+  equipmentName     String
+  issue             String
+  status            TicketStatus   @default(OPEN)
+  priority          TicketPriority @default(MEDIUM)
+  failureRiskScore  Int            @default(0)
+  downtimeMinutes   Int            @default(0)
+  createdAt         DateTime       @default(now())
+  resolvedAt        DateTime?
+
+  reportedById String?
+  reportedBy   User?  @relation("TicketReporter", fields: [reportedById], references: [id], onDelete: SetNull)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, status])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Alerts + Analytics + OpsAI
+// ─────────────────────────────────────────────────────────────────────────
+
+model Alert {
+  id          String        @id @default(cuid())
+  type        AlertType
+  severity    AlertSeverity @default(MEDIUM)
+  message     String
+  module      Module        @default(GENERAL)
+  aiGenerated Boolean       @default(true)
+  resolved    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  resolvedAt  DateTime?
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, resolved])
+}
+
+model Analytics {
+  id         String   @id @default(cuid())
+  metricType String
+  value      Float
+  timestamp  DateTime @default(now())
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, metricType, timestamp])
+}
+
+model OpsAiInsight {
+  id        String      @id @default(cuid())
+  type      InsightType
+  title     String
+  content   String
+  createdAt DateTime    @default(now())
+
+  shiftId String?
+  shift   Shift?  @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, type, createdAt])
+}
