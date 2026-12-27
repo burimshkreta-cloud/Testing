@@ -5,9 +5,8 @@ This file provides guidance for AI assistants (Claude and others) working in thi
 ## Repository Overview
 
 **Repository:** burimshkreta-cloud/Testing
-**Status:** Newly initialized — no source code has been added yet.
-
-This repository is in its initial state. When a project is bootstrapped here, update this file to reflect the actual stack, structure, and conventions.
+**Project:** Website, online shop and kitchen system for Balkan Bäckerei & Grill Liana, Euskirchen.
+**Stack:** Node.js 22.13+, Express 5, built-in SQLite (`node:sqlite`), plain HTML/CSS/JS modules without a build step.
 
 ---
 
@@ -15,20 +14,21 @@ This repository is in its initial state. When a project is bootstrapped here, up
 
 ```
 Testing/
-└── CLAUDE.md          # This file — AI assistant guidance
+├── src/          # Server: app.js (routes), orders.js, schedule.js, settings.js, products.js, auth.js, events.js, db.js, seed.js
+├── public/       # Pages, css/, js/ (shop, checkout, track, team), fonts/ (self-hosted)
+├── tests/        # node:test, runs against a real server and temporary database
+├── data/         # Database and uploaded photos (created at runtime, never committed)
+└── Dockerfile
 ```
 
-As the project grows, update this section to reflect the actual directory layout, e.g.:
+### Project rules
 
-```
-Testing/
-├── src/               # Source code
-├── tests/             # Test files
-├── docs/              # Documentation
-├── .github/           # GitHub Actions / workflows
-├── CLAUDE.md
-└── README.md
-```
+- Customer pages are German; staff pages are Albanian by default with a German switch (`public/js/team-i18n.js`, keep both in step).
+- Money is integer cents. Slots are Berlin wall-clock strings, never `Date` objects.
+- Order flow: `new → preparing → ready → (on_the_way) → completed`, or `cancelled`. Only `changeStatus` in `src/orders.js` moves an order.
+- The server recomputes every price; the browser's total is only compared.
+- Insert values into HTML only through the escaping `html` tag in `public/js/lib.js`.
+- No third-party requests from the pages (GDPR and the content security policy).
 
 ---
 
@@ -135,19 +135,12 @@ When working in this repository:
 
 ---
 
-## Getting Started (Placeholder)
-
-Once a project is initialized, replace this section with actual setup instructions, e.g.:
+## Getting Started
 
 ```bash
-# Install dependencies
-npm install          # Node.js
-pip install -r requirements.txt  # Python
-
-# Run development server
-npm run dev
-
-# Run tests
+npm install
+cp .env.example .env   # set both passwords
+npm run dev            # http://localhost:3000, staff at /team
 npm test
 ```
 

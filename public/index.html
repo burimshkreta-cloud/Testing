@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b3fab">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/shop.css">
+<title>Liana – Burek, Brot und Grill in Euskirchen</title>
+<meta name="description" content="Balkan Bäckerei & Grill Liana, Berliner Str. 46 in Euskirchen. Burek, Brot und Grill online bestellen, abholen oder liefern lassen.">
+<script type="module" src="/js/shop.js"></script>
+</head>
+<body>
+<a class="skip" href="#angebot">Zum Angebot springen</a>
+<p class="preview" data-preview hidden>Vorschau: Sortiment, Preise, Allergene und Liefergebühren sind Beispiele.</p>
+<div class="hero">
+  <header class="bar"><a class="logo" href="/">Liana</a>
+    <nav aria-label="Hauptmenü"><a href="#angebot">Angebot</a><a href="#besuch">Besuch uns</a><a data-tel href="#besuch"><span data-shop="phone"></span></a></nav></header>
+  <div class="hero-text">
+    <h1>Burek, Brot und Grill. Bestell vor, hol warm ab.</h1>
+    <p>Aus der Berliner Straße in Euskirchen. Zum Abholen im Laden oder zu dir nach Hause.</p>
+    <a class="btn btn-gold" href="#angebot">Jetzt bestellen</a>
+    <p class="status" id="status" role="status"></p>
+  </div>
+  <div class="tray" id="tray"></div>
+</div>
+<main>
+  <section class="shop" id="angebot" aria-labelledby="shop-title">
+    <div class="shop-main"><h2 id="shop-title">Was darf es sein?</h2>
+      <nav class="chips" id="chips" aria-label="Kategorien"></nav>
+      <div id="menu"><p>Angebot wird geladen …</p></div></div>
+    <aside class="cart" aria-label="Warenkorb"><h2>Warenkorb</h2><div data-cart></div></aside>
+  </section>
+  <section class="visit" id="besuch">
+    <div><h2>Besuch uns</h2>
+      <address><span data-shop="street"></span><br><span data-shop="city"></span><br><a data-tel href="#"><span data-shop="phone"></span></a></address>
+      <a class="btn btn-gold" id="route" href="#" rel="noopener" target="_blank">Route öffnen</a></div>
+    <div><h3>Öffnungszeiten</h3><dl class="table" id="hours"></dl><p id="closed" hidden></p></div>
+    <div id="delivery"><h3>Lieferung nach PLZ</h3><dl class="table" id="zones"></dl></div>
+  </section>
+</main>
+<footer class="foot"><p><span data-shop="shopName">Balkan Bäckerei &amp; Grill Liana</span><br><span data-shop="street"></span>, <span data-shop="city"></span></p>
+<nav aria-label="Rechtliches"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/team">Team</a></nav></footer>
+<button class="cart-bar" id="cart-bar" hidden></button>
+<dialog class="cart-dialog" id="cart-dialog" aria-label="Warenkorb"><div class="cart-dialog-in"><div class="dialog-head"><h2>Warenkorb</h2><button class="btn btn-quiet" id="cart-close">Schließen</button></div><div data-cart></div></div></dialog>
+<p class="visually-hidden" id="live" aria-live="polite"></p>
+</body></html>

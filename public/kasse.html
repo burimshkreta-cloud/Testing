@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b3fab">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/shop.css">
+<title>Kasse – Liana</title><meta name="robots" content="noindex">
+<script type="module" src="/js/checkout.js"></script>
+</head>
+<body>
+<p class="preview" data-preview hidden>Vorschau: Sortiment, Preise, Allergene und Liefergebühren sind Beispiele.</p>
+<header class="bar"><a class="logo" href="/">Liana</a><a class="bar-link" href="/#angebot">Zum Angebot</a></header>
+<main class="page">
+<h1>Kasse</h1>
+<p id="empty" hidden>Dein Warenkorb ist leer. <a href="/#angebot">Zum Angebot</a></p>
+<form class="checkout" id="checkout">
+  <div>
+    <fieldset><legend>Abholen oder liefern?</legend><div class="choices">
+      <label><input type="radio" name="type" value="pickup" checked><span>Abholen</span></label>
+      <label id="type-delivery"><input type="radio" name="type" value="delivery"><span>Liefern lassen</span></label></div></fieldset>
+    <fieldset id="address" hidden><legend>Wohin?</legend><div class="fields">
+      <label class="wide">Straße und Hausnummer<input name="street" autocomplete="street-address" maxlength="120"></label>
+      <label>Postleitzahl<input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" list="zips" aria-describedby="zip-hint"></label>
+      <datalist id="zips"></datalist><p class="hint" id="zip-hint"></p></div></fieldset>
+    <fieldset><legend id="time-title">Wann holst du ab?</legend><div class="fields">
+      <label>Tag<select name="date" required></select></label><label>Uhrzeit<select name="time" required></select></label></div>
+      <p class="notice" id="no-slots" hidden>Zurzeit ist kein Termin frei. Bitte ruf uns an.</p></fieldset>
+    <fieldset><legend>Wer bestellt?</legend><div class="fields">
+      <label>Name<input name="name" autocomplete="name" required minlength="2" maxlength="80"></label>
+      <label>Telefon<input name="phone" type="tel" autocomplete="tel" required maxlength="30" aria-describedby="phone-hint"></label>
+      <p class="hint" id="phone-hint">Nur für Rückfragen zu dieser Bestellung.</p>
+      <label class="wide">Notiz an die Küche (freiwillig)<textarea name="note" rows="2" maxlength="300"></textarea></label></div></fieldset>
+    <fieldset><legend>Wie zahlst du?</legend><div class="choices">
+      <label><input type="radio" name="payment" value="cash" checked><span id="cash-label">Bar im Laden</span></label>
+      <label><input type="radio" name="payment" value="card"><span id="card-label">Karte im Laden</span></label></div></fieldset>
+  </div>
+  <aside class="cart"><h2>Deine Bestellung</h2><div id="summary"></div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <button class="btn btn-main" id="submit">Zahlungspflichtig bestellen</button>
+    <p class="hint">Frische Lebensmittel sind vom Widerrufsrecht ausgenommen. Solange die Küche nicht begonnen hat, kannst du selbst stornieren. Mehr zu deinen Daten: <a href="/datenschutz">Datenschutz</a>.</p></aside>
+</form>
+</main>
+<footer class="foot"><p><span data-shop="shopName">Balkan Bäckerei &amp; Grill Liana</span><br><span data-shop="street"></span>, <span data-shop="city"></span></p>
+<nav aria-label="Rechtliches"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/team">Team</a></nav></footer>
+</body></html>
